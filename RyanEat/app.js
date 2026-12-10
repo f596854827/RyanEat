@@ -1,5 +1,5 @@
 'use strict';
-const cats=['鸡肉','猪肉','牛肉','羊肉','水产','素菜','其他'], tabs=['今天菜单','今天吃啥','恰饭记录','添加菜品'], icons=['🍽️','🥘','📅','➕'];
+const cats=['鸡肉','猪肉','牛肉','羊肉','海鲜','素菜','其他'], tabs=['今天菜单','今天吃啥','恰饭记录','添加菜品'], icons=['🍽️','🥘','📅','➕'];
 const app=document.querySelector('#app'), nav=document.querySelector('#nav'), modal=document.querySelector('#modal');
 let data={foods:[],mealRecords:{}},tab=0,filter='全部',mode='add',selected=new Date(),month=new Date(),seen=new Set(),seenDay='',photo=null,chosen=new Set(),editing=null,busy=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
