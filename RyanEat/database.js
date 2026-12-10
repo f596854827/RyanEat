@@ -1,0 +1,3 @@
+const DB = new Promise((resolve,reject)=>{const r=indexedDB.open('RyanEat',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+async function loadData(){const db=await DB;return new Promise((resolve,reject)=>{const r=db.transaction('data').objectStore('data').get('state');r.onsuccess=()=>resolve(r.result||{foods:[],mealRecords:{}});r.onerror=()=>reject(r.error)})}
+async function saveData(data){const db=await DB;return new Promise((resolve,reject)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(data,'state');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
