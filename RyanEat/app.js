@@ -1337,6 +1337,7 @@ document.addEventListener('click', async e => {
 // 保存菜品
 // ============================
 
+
 document.addEventListener('submit', async e => {
 
     if (e.target.id !== 'foodForm') return;
@@ -1351,6 +1352,8 @@ document.addEventListener('submit', async e => {
 
     let name = fd.get('name').trim();
 
+    // 检查名称和分类
+
     if (!name || !categories.length) {
 
         alert('请填写名称并选择分类');
@@ -1358,9 +1361,7 @@ document.addEventListener('submit', async e => {
         return;
     }
 
-    // ============================
     // 检查菜品名称是否重复
-    // ============================
 
     const duplicate = data.foods.some(f =>
 
@@ -1395,6 +1396,10 @@ document.addEventListener('submit', async e => {
         return;
     }
 
+    // 记录当前是添加还是修改
+
+    const isEditing = editing !== null;
+
     let f = {
 
         id: editing?.id || crypto.randomUUID(),
@@ -1410,7 +1415,7 @@ document.addEventListener('submit', async e => {
 
     let next = structuredClone(data);
 
-    if (editing) {
+    if (isEditing) {
 
         next.foods = next.foods.map(
             x => x.id === f.id ? f : x
@@ -1421,18 +1426,93 @@ document.addEventListener('submit', async e => {
         next.foods.push(f);
     }
 
+    // 保存菜品
+
     if (await commit(next)) {
-
-        if (modal.open) {
-
-            modal.close();
-        }
 
         editing = null;
 
         photo = null;
 
-        alert('已保存');
+        // 修改菜品成功
+
+        if (isEditing) {
+
+            mode = 'edit';
+
+            render();
+
+            openModal(`
+
+                <div style="
+                    position: relative;
+                    overflow: hidden;
+                    border-radius: 20px;
+                    padding: 24px 16px;
+                    text-align: center;
+                    background: #fff8ed;
+                ">
+
+                    <div style="
+                        position: absolute;
+                        inset: 0;
+                        background-image: url('images/background.webp');
+                        background-size: cover;
+                        background-position: center;
+                        opacity: 0.25;
+                        pointer-events: none;
+                    "></div>
+
+                    <div style="
+                        position: relative;
+                        z-index: 1;
+                    ">
+
+                        <img
+                            src="images/mascot.webp"
+                            alt="小狗"
+                            style="
+                                display: block;
+                                width: 160px;
+                                max-width: 80%;
+                                margin: 0 auto 16px;
+                            "
+                        >
+
+                        <h2 style="
+                            color: #805024;
+                            margin: 12px 0 24px;
+                            text-align: center;
+                        ">
+                            修改已保存
+                        </h2>
+
+                        ${btn(
+                            'close',
+                            '返回菜品列表',
+                            'primary wide'
+                        )}
+
+                    </div>
+
+                </div>
+
+            `);
+
+        } else {
+
+            // 添加菜品成功
+            // 自动清空表单，不弹出提示
+
+            mode = 'add';
+
+            if (modal.open) {
+
+                modal.close();
+            }
+
+            render();
+        }
     }
 });
 
